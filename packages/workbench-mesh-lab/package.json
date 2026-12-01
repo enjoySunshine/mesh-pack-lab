@@ -1,0 +1,17 @@
+{
+  "name": "workbench-mesh-lab",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Single-sphere export workbench: STL/OBJ/3MF with pinned counts, volumes, byte sizes and a median-of-five benchmark",
+  "main": "src/mesh.mjs",
+  "scripts": {
+    "test": "node test/verify.mjs",
+    "test:browser": "node test/browser.mjs",
+    "bench": "node tools/bench-node.mjs",
+    "serve": "node tools/serve.js"
+  },
+  "license": "MIT",
+  "devDependencies": {
+    "playwright-core": "^1.65.1"
+  }
+}

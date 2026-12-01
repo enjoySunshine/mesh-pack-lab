@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>mesh-pack-lab · 球 4121.941740785848 · 盒 800.0000000000001</title>
+  <style>
+    :root {
+      --bg: #0e141b;
+      --panel: #16202b;
+      --ink: #dce6ef;
+      --muted: #8aa0b4;
+      --accent: #5fb3ff;
+      --pass: #54d18c;
+      --fail: #ff7676;
+      --line: #243445;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    }
+    header {
+      padding: 14px 22px;
+      border-bottom: 1px solid var(--line);
+      display: flex;
+      gap: 16px;
+      align-items: baseline;
+      flex-wrap: wrap;
+    }
+    header h1 { font-size: 15px; margin: 0; font-weight: 600; }
+    header .titles { color: var(--muted); font-size: 12px; }
+    main {
+      flex: 1;
+      display: grid;
+      grid-template-columns: minmax(320px, 460px) 1fr;
+      gap: 0;
+      min-height: 0;
+    }
+    .panel {
+      padding: 20px 22px;
+      border-right: 1px solid var(--line);
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .row {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 12px 14px;
+      font-size: 13px;
+      line-height: 1.9;
+    }
+    .row .label { color: var(--muted); display: inline-block; min-width: 92px; }
+    .row .num { color: var(--accent); font-weight: 600; }
+    .row h2 {
+      margin: 0 0 6px 0;
+      font-size: 12px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+    #time-row.pass { border-color: var(--pass); }
+    #time-row.fail { border-color: var(--fail); }
+    #time-verdict { font-size: 12px; margin-top: 6px; }
+    #time-verdict.pass { color: var(--pass); }
+    #time-verdict.fail { color: var(--fail); }
+    .controls { display: flex; gap: 8px; flex-wrap: wrap; }
+    button {
+      background: #1d2c3c;
+      color: var(--ink);
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      padding: 8px 12px;
+      font: inherit;
+      font-size: 12px;
+      cursor: pointer;
+    }
+    button:hover { border-color: var(--accent); }
+    #viewer-wrap {
+      position: relative;
+      min-height: 420px;
+      display: flex;
+    }
+    #viewer { width: 100%; height: 100%; display: block; touch-action: none; cursor: grab; }
+    #viewer:active { cursor: grabbing; }
+    footer {
+      border-top: 1px solid var(--line);
+      padding: 12px 22px;
+      font-size: 13px;
+      background: var(--panel);
+    }
+    footer .label { color: var(--muted); }
+    footer .num { color: var(--accent); font-weight: 600; }
+    #recheck { font-size: 11px; color: var(--muted); margin-top: 4px; }
+    @media (max-width: 860px) {
+      main { grid-template-columns: 1fr; }
+      .panel { border-right: none; border-bottom: 1px solid var(--line); }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>mesh-pack-lab 工作台</h1>
+    <span class="titles">窗口标题旁的体积 — 球：4121.941740785848 ｜ 盒：800.0000000000001</span>
+  </header>
+
+  <main>
+    <section class="panel">
+      <!-- 第一行：球的体积和 STL 的 960（字节 48084 一并钉住） -->
+      <div class="row" id="row-1">
+        <h2>第一行 · 体积与 STL</h2>
+        <div><span class="label">球体积</span><span class="num" id="line-volume">…</span></div>
+        <div><span class="label">STL 三角面</span><span class="num" id="line-stl-faces">…</span></div>
+        <div><span class="label">STL 字节</span><span class="num" id="line-stl">…</span></div>
+      </div>
+
+      <!-- 第二行：OBJ 的 482 与 960，以及 3MF 的 2880 -->
+      <div class="row" id="row-2">
+        <h2>第二行 · OBJ 与 3MF</h2>
+        <div><span class="label">OBJ 顶点</span><span class="num" id="line-obj-v">…</span></div>
+        <div><span class="label">OBJ 面</span><span class="num" id="line-obj-f">…</span></div>
+        <div><span class="label">3MF 顶点</span><span class="num" id="line-3mf-v">…</span>（= 面数 × 3）</div>
+      </div>
+
+      <!-- 第三行：这次的毫秒和改之前记下的毫秒 -->
+      <div class="row" id="time-row">
+        <h2>第三行 · 七连写中位数（丢前二，取后五第三名）</h2>
+        <div><span class="label">改之后 (新)</span><span class="num" id="time-new">未测</span> ms</div>
+        <div><span class="label">改之前 (旧)</span><span class="num" id="time-old">未测</span> ms</div>
+        <div id="time-verdict">点击按钮开始计时；新第三名需小于旧第三名的一半。</div>
+        <div id="recheck"></div>
+      </div>
+
+      <div class="controls">
+        <button id="run-benchmark">跑七连写计时（慢版 vs 快版）</button>
+        <button id="dl-stl">下载 STL</button>
+        <button id="dl-obj">下载 OBJ</button>
+        <button id="dl-3mf">下载 3MF</button>
+      </div>
+    </section>
+
+    <div id="viewer-wrap">
+      <canvas id="viewer"></canvas>
+    </div>
+  </main>
+
+  <!-- 页脚单独一行：盒子的体积、12 个三角面和 8 个顶点 -->
+  <footer>
+    <span class="label">直边盒子（20 × 10 × 4，不参加计时）：</span>
+    体积 <span class="num" id="footer-box-volume">…</span>
+    ｜ 三角面 <span class="num" id="footer-box-faces">…</span>
+    ｜ 顶点 <span class="num" id="footer-box-vertices">…</span>
+  </footer>
+
+  <script type="module" src="./app.mjs"></script>
+</body>
+</html>
